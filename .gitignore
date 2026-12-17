@@ -1,0 +1,11 @@
+/.cache/
+/build/
+/logs/
+*.class
+*.log
+*.pyc
+__pycache__/
+.idea/
+*.iml
+.vscode/
+.DS_Store
