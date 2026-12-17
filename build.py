@@ -15,7 +15,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-CACHE, BUILD = ROOT / ".cache", ROOT / "build"
+CACHE, BUILD = ROOT / ".cache", Path(os.environ.get("PACKETPRESS_BUILD_DIR", ROOT / "build")).resolve()
 DEPS = {
     "forge": ("https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/"
               "forge-1.7.10-10.13.4.1614-1.7.10-universal.jar",
@@ -111,7 +111,7 @@ def assemble(classes, zstd, jar):
             info.external_attr = 0o100644 << 16
             output.writestr(info, data)
 
-        add("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\r\n\r\n")
+        add("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\r\nFMLCorePlugin: io.github.leafyezi233.packetpress.lan.LanLoading\r\nFMLCorePluginContainsFMLMod: true\r\n\r\n")
         for root in [classes, ROOT / "src/main/resources"]:
             for file in sorted(root.rglob("*")):
                 if file.is_file():
@@ -165,6 +165,9 @@ def main():
     BUILD.mkdir(exist_ok=True)
     compiler, java = java_tools()
     jars = {key: dependency(key, args.offline) for key in DEPS}
+    for key in ("wrapper", "asm"):
+        DEPS[key] = ("https://libraries.minecraft.net/" + FORGE_TEST[key][0], FORGE_TEST[key][1])
+        jars[key] = dependency(key, args.offline)
     version = json.loads((ROOT / "src/main/resources/mcmod.info").read_text(encoding="utf8"))[0]["version"]
     target = BUILD / ("packetpress-1.7.10-" + version + ".jar")
     with tempfile.TemporaryDirectory(prefix="check-", dir=BUILD) as stage:
@@ -196,6 +199,8 @@ def main():
             forge_manager(stage, jars, java)
             runner[-1] = str(stage) + os.pathsep + runner[-1]
             runner.insert(1, "-Dpacketpress.test.patched=true")
+        if args.forge_check:
+            run(*runner, "LanTransformerTest", dependency("client", args.offline))
         run(*runner, "ForgeBootstrap" if args.forge_check else "ForgeWireTest", version)
         if args.bench:
             run(*runner, "io.github.leafyezi233.packetpress.Benchmark")

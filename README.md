@@ -45,3 +45,38 @@ Forge 1.7.10 正常顺序：[服务端](https://github.com/MinecraftForge/FML/bl
 
 - Forge/FML 1.7.10：[连接握手和包转换](https://github.com/MinecraftForge/FML/blob/1.7.10/src/main/java/cpw/mods/fml/common/network/handshake/NetworkDispatcher.java)、[网络事件](https://github.com/MinecraftForge/FML/blob/1.7.10/src/main/java/cpw/mods/fml/common/network/FMLNetworkEvent.java)、[远端版本判断](https://github.com/MinecraftForge/FML/blob/1.7.10/src/main/java/cpw/mods/fml/common/network/internal/NetworkModHolder.java)。
 - 成品内置 [zstd-jni 1.5.7-6](https://github.com/luben/zstd-jni/tree/v1.5.7-6) 及 [Zstandard 1.5.7](https://github.com/facebook/zstd/tree/v1.5.7) 的本地库。第三方许可文本在 `META-INF/packetpress/`。
+
+### Experimental fixed LAN port (Minecraft 1.7.10)
+
+In Minecraft's **Open to LAN** screen the host can toggle **LAN Port: Auto**
+to a fixed port (default preset 25565) before clicking the original Start
+button. The selection starts in Auto each time. To change the fixed preset,
+add `-Dpacketpress.lan.port=25566` to the host's Java arguments and restart.
+Values 1024–65535 are supported. An invalid preset hides the optional button.
+If the requested port is occupied, vanilla reports publication failure; there
+is no retry on a different port. Nothing is opened at startup. Neither
+authentication, the dedicated server, router settings nor compression
+negotiation are changed by this setting; guests do not need PacketPress to join.
+The option may be hidden if another mod rewrites the same game hook or the
+window is too small. This build adds port selection and an optional LAN discovery name.
+
+Verification: run `JAVA8_HOME=/path/to/java8 python3 build.py --forge-check`
+(use `--offline` only with pinned official dependencies already cached).
+The test checks the exact official IntegratedServer bytecode delta and runs
+the injected fixed-port branch. It does not launch a graphical Minecraft
+client or claim real LAN join/occupied-port testing. The unchanged Forge
+packet/framing suite verifies single-sided fallback and two-sided compression.
+
+When the exact vanilla screen keyboard hook is available, click the port button
+to enter Fixed, then type a custom port directly (first digit replaces the
+preset; Backspace deletes one digit). Invalid fixed selections prevent Start
+until corrected or switched back to Auto. Escape retains vanilla behavior.
+If another mod already overrides the LAN screen keyboard method, the fixed
+preset toggle still works without attaching the keyboard hook.
+
+The **Room** control optionally changes the advertised name in the local LAN
+discovery list for this session. Click it and type a plain name; Backspace edits
+it and an empty name uses the original. It does not change a server-list ping
+or the world's name. The control only appears where the vanilla LAN discovery
+and keyboard hooks matched, and when there is space. It can briefly be hidden
+at very small GUI scale resolutions. No access or authentication rules changed.

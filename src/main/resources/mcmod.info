@@ -3,7 +3,7 @@
     "modid": "packetpress",
     "name": "PacketPress",
     "description": "Optional per-connection Zstandard compression for Minecraft Forge 1.7.10.",
-    "version": "0.1.0-alpha.1",
+    "version": "0.1.0-alpha.4-lan",
     "mcversion": "1.7.10",
     "url": "https://github.com/Leafyezi233/mc-packetpress",
     "authorList": ["Leafyezi233"]

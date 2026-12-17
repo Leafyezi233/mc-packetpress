@@ -12,7 +12,7 @@ import io.netty.channel.Channel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = "packetpress", name = "PacketPress", version = "0.1.0-alpha.1",
+@Mod(modid = "packetpress", name = "PacketPress", version = "0.1.0-alpha.4-lan",
         acceptedMinecraftVersions = "[1.7.10]", acceptableRemoteVersions = "*")
 public final class PacketPress {
     static final String CHANNEL = "PktPress|Z1";
@@ -20,6 +20,9 @@ public final class PacketPress {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        if (FMLCommonHandler.instance().getSide().isClient()) {
+            io.github.leafyezi233.packetpress.lan.LanGui.register();
+        }
         try {
             Frames.selfTest();
         } catch (LinkageError | RuntimeException e) {
